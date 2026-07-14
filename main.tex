@@ -34,7 +34,10 @@
 \hypersetup{
 	colorlinks=true,
 %	linktocpage=all,
+  citecolor=red,
 	linkcolor=blue,
+%   filecolor=magenta,
+%   urlcolor=cyan
 }
 
 % Licensing (e.g., Creative Commons)
@@ -196,34 +199,34 @@ The later portions of this work will provide a lengthier, and more detailed expl
 Both proposed solutions below \textit{should} run in constant time $O(1)$, since all we are doing is computing arithmetic operators.
 
 \subsection{Algorithm from Constructive Proof of CRT}
-Using an optimized version of Algorithm 5.4.1 given by \cite{crisman2024number}, one can employ the CRT to determine the position of the turret mechanism.
+Using a special case of Algorithm 5.4.1 given by \cite{crisman2024number}, one can employ the CRT to determine the position of the turret mechanism.
 
 \begin{enumerate}
   \item Choose gears for your absolute encoders with number of teeth $t_1$ and $t_2$ such that $\gcd(t_1, t_2) = 1$.
-  \item Choose a gear for your mechanism with number of teeth $T$ such that $T \leq n_1n_2$.  Note that the number of teeth that the mechanism can rotate by is given by $n_1\cdot n_2$, and the total number of \textit{rotations} of the mechanism is given by
+  \item Choose a gear for your mechanism with number of teeth $T$ such that $T \leq n_1n_2$.  Ideally, we also want $\gcd(T, t_1)=\gcd(T, t_2) = 1$.  Note that the maximal number of teeth that the mechanism can rotate by is given by $n_1\cdot n_2$, and the maximal total number of \textit{rotations} of the mechanism is given by
   $$R_{max} = \dfrac{t_1 t_2}{T}.$$
   \item Compute the values $d_1$ and $d_2$ such that
   $$ d_1 t_1 + d_2 t_2 = 1.$$
   These can be computed using the extended Euclidean algorithm either by hand, or with program code (self-written or with a programming language such as Python, Sage, etc.).  This only needs to be done once, and the values of $d_1$ and $d_2$ can be stored as constants in code.
   \item Read the absolute position of the encoders, $e_1$ and $e_2$ that come from the encoder gears of $t_1$ and $t_2$ respectively, and convert these from the units returned by code to the \textit{number of teeth}.  For example, if the encoder readings are in rotations, then the number of teeth can be found by calculating $e_i\cdot t_i$.  If the units are in degrees or radians, then also divide by $\ang{360}$ or $2\pi$ accordingly.
   
-  Call the corresponding teeth measurement $e_{1}^{'}$ and $e_{2}^{'}$ respectively.
+  We denote the corresponding teeth measurements as $e_{1}^{'}$ and $e_{2}^{'}$ respectively.
   \item The turret position $x$ (so long as you have rotated less than $R_{max}$) is given by
 \begin{equation}
   \label{eqn:crt_algo}
   x = e_{1}^{'} d_2 t_2 + e_{2}^{'} d_1 t_1
 \end{equation}
   \item Reduce $x$ modulo $t_1\cdot t_2$.  Denote the answer as $x'$.
-  \item We have not currently discovered nor found literature on the physical meaning of negative values of $x'$, and so if the resultant value of $x'$ after the previous two steps is negative, then use the value $x'+(t_1\cdot t_2)$ to get a positive number congruent to the original value.
+  \item We have not currently discovered nor found literature on the physical meaning of negative values of $x'$.  If the resultant value of $x'$ after the previous two steps is negative, then use the value $x'+(t_1\cdot t_2)$ to get a positive number congruent to the original value.  Since both values are congruent (modulo $t_1\cdot t_2$), we will simply refer to the answer as $x'$.
   
   \newpage
   
-  \item Here are the various physical interpretations of the answer:
+  \item Here are the various physical interpretations of the answer from Step 7:
   \begin{enumerate}
     \item The theoretical \textit{total number of teeth} that the turret has rotated through is given by $x'$.
     \item The \textit{relative number of rotations} the turret has rotated through (e.g., the turret has rotated 3.81 rotations) is given by
     $$\dfrac{x'}{T}.$$
-    \item The \textit{absolute number of rotations}\footnote{A non-exhaustive list of progarmming solutions includes \texttt{x - (int) x} (for Java or C++), \texttt{x \% 1} (for Java or Python), and \texttt{math.modf(x)[0]} (for Python after importing the \texttt{math} module).} the turret has rotated through is given by the decimal portion of the relative number of rotations, and is given by
+    \item The \textit{absolute number of rotations}\footnote{A non-exhaustive list of progarmming solutions includes \texttt{x - (int) x} (for Java or C++), \texttt{x \% 1} (for Java or Python), and \texttt{math.modf(x)[0]} (for Python after importing the \texttt{math} module).} the turret has rotated through is the decimal portion of the relative number of rotations, and is given by
     $$\dfrac{x'\mod T}{T}.$$
     
     We are free to convert this back to units of angle (degrees, radians) by multiplying by either $\ang{360}$ or by $2\pi$.
