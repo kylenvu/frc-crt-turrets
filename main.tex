@@ -1,0 +1,597 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[top=1in,bottom=1in,left=1in,right=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[mathscr]{euscript}
+\usepackage{graphicx} % To insert images
+% \usepackage{subcaption} % To use subfigures
+\usepackage{float} % To force figures to go where you want
+% \usepackage{ragged2e} % To use right aligned
+
+% \usepackage{physics} % Macros for physics stuff
+\usepackage{siunitx} % To easily use numbers with units
+\sisetup{
+  parse-numbers = false,
+  parse-units   = false,
+}
+% \AtBeginDocument{\RenewCommandCopy\qty\SI}
+
+% \usepackage{enumerate}
+\usepackage{minted}
+% Tables---------------------------
+% \usepackage{booktabs}
+% \renewcommand{\arraystretch}{1.2}
+%----------------------------------
+\usepackage{indentfirst}
+% \graphicspath{{./Exp 4 Pics/}}
+
+% Hyperref package stuff
+\usepackage{color}
+\usepackage{nameref,hyperref,cleveref}
+\hypersetup{
+	colorlinks=true,
+%	linktocpage=all,
+	linkcolor=blue,
+}
+
+% Licensing (e.g., Creative Commons)
+\usepackage[
+   type={CC},
+   modifier={by}, % e.g., by, by-sa, by-nc, by-nc-nd
+   version={4.0},
+   hyperxmp={true}
+]{doclicense}
+
+% Bibliography Packages
+% \usepackage{natbib}
+% \bibliographystyle{plain}
+\usepackage{biblatex}
+\addbibresource{ref.bib}
+
+% Title Page
+% This is stuff that appears on your title page
+\title{\textbf{Chinese Remainder Theorem for Turrets in $O(1)$ Time Complexity} \\
+  \textit{An FRC Document}}
+\author{Kyle Vu}
+\date{July 2026}
+
+\usepackage{fancyhdr} % Headers and footers
+\pagestyle{fancy} % All pages have headers and footers
+\setlength{\headheight}{14.5pt}
+\fancyhead{} % Blank default header
+\fancyhead[L]{Team 8521}
+\fancyhead[R]{CyberLions}
+\fancyfoot[C]{Page \thepage} % Page numbers as center bottom
+
+
+%===================================
+% Theorems and Things
+% \usepackage{amsthm}
+
+% Thmtools package
+% \usepackage{thmtools}
+
+% \declaretheorem[style=remark]{remark}
+
+% \declaretheorem[
+%     numberwithin=section,
+%     refname={theorem,theorems},
+%     Refname={Theorem,Theorems}
+% ]{theorem}
+
+% \declaretheorem[
+%     numberlike=theorem,
+%     refname={corollary,corollaries},
+%     Refname={Corollary,Corollaries}
+% ]{corollary}
+
+% \declaretheorem[
+%     numberlike=theorem,
+%     refname={lemma,lemmas},
+%     Refname={Lemma,Lemmas}
+% ]{lemma}
+    
+% \declaretheorem[
+%     numberlike=theorem,
+%     refname={proposition,propositions},
+%     Refname={Proposition,Propositions}
+% ]{proposition}
+
+% \declaretheorem[
+%     numberwithin=section,
+%     style=definition
+% ]{definition}
+
+
+% \declaretheorem{exercise}
+%===================================
+
+
+% ===========================================
+% Custom problem environment
+% use \begin{problem} ... \end{problem}
+%============================================
+% \newsavebox{\mybox}
+% \newenvironment{problem}[1]%
+% {%
+% \noindent \begin{lrbox}{\mybox}%
+% \begin{minipage}{0.96\textwidth}\textbf{#1} \\
+% }
+% {
+%   \end{minipage}
+%   \end{lrbox}%
+%   \setlength{\fboxsep}{10pt}
+%   \fbox{\usebox{\mybox}}%
+% \\
+% }
+% ==========================================
+
+
+% ======================================
+% Begin Document
+% ======================================
+\begin{document}
+
+% Uncomment to make a title page for long reports
+\pagenumbering{gobble}
+\maketitle
+% \doclicenseThis % used with doclicense package
+
+\newpage
+
+% ==================================================
+% Uncomment this if you want want shit aligned left
+% ==================================================
+% \begin{flushleft}
+% Kyle Vu \\
+% My ID \# \\
+% \today
+% \end{flushleft}
+
+% \begin{center}
+%     \textbf{My title}
+% \end{center}
+% \pagenumbering{gobble}
+% \maketitle
+
+% \newpage
+\pagenumbering{arabic}
+\tableofcontents
+
+\newpage
+\section*{License}
+\href{https://github.com/kylenvu/frc-crt-turrets}{Chinese Remainder Theorem for Turrets in O(1) Time Complexity: An FRC Document} © 2026 by \href{https://github.com/kylenvu}{Kyle Vu} is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. \doclicenseIcon%
+
+\section*{Acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
+This work is built off of existing work and research done by the \textit{FIRST}\textsuperscript{\textregistered} Robotics Competition (FRC) community in both \cite{dcnemesis:misc} and \cite{teamscreamTURRET:misc}.
+
+\section*{Preface}
+\addcontentsline{toc}{section}{Preface}
+The purpose of this work is twofold: (1) to propose a potential programmatic solution to applying the CRT to mechanisms that use two or more absolute encoders to track the mechanism's position that runs in constant time ($O(1)$ time complexity), and (2) to explain to highschoolers (and anyone else interested) what modulo is, systems of modular congruences, and how the Chinese Remainder Theorem (CRT) can be used to find unique solutions to said system of congruences.
+
+We say a \textit{potential way} because as of writing this document, the theory described here has yet to be tested experimentally.  That is, our team has yet to build a turret (or any other mechanism) that involves two or more absolute encoders to be able to actually test whether or not the theory and program work in practice with a real mechanism.
+
+This work begins with describing and proposing an alternative way to apply the CRT to determine the position of a mechanism involving two absolute encoders.  These sections will be more ``straight to the point" with regards to its implementation in FRC, and will be more sparse in detailing the mathematics for those that do not feel the need to deeply understand the underlying mathematics.
+
+\begin{itemize}
+  \item \textbf{Proposed CRT Algorithm for FRC}
+  \item \textbf{Sample Programming Implementation}
+  \item \textbf{Potential Pitfalls of Programming Solution}
+\end{itemize}
+
+The later portions of this work will provide a lengthier, and more detailed explanation of the mathematics for any that are interested in understanding both \textit{how} and \textit{why} CRT works for this problem.
+\begin{itemize}
+  \item \textbf{Discussion of the Mathematics} - A discussion on the mathematical theory behind modular systems of equations and the CRT.
+  \item \textbf{Worked Example} - Solving a sample system of modular congruences using the CRT.
+  \item \textbf{Application to FRC} - Describing how to reimagine the problem of tracking a mechanism's position as a system of modular congruences, and thus apply the CRT to find a solution.
+\end{itemize}
+
+\newpage
+\section{Proposed CRT Algorithm for FRC}
+\label{sec:proposed_algo}
+Both proposed solutions below \textit{should} run in constant time $O(1)$, since all we are doing is computing arithmetic operators.
+
+\subsection{Algorithm from Constructive Proof of CRT}
+Using an optimized version of Algorithm 5.4.1 given by \cite{crisman2024number}, one can employ the CRT to determine the position of the turret mechanism.
+
+\begin{enumerate}
+  \item Choose gears for your absolute encoders with number of teeth $t_1$ and $t_2$ such that $\gcd(t_1, t_2) = 1$.
+  \item Choose a gear for your mechanism with number of teeth $T$ such that $T \leq n_1n_2$.  Note that the number of teeth that the mechanism can rotate by is given by $n_1\cdot n_2$, and the total number of \textit{rotations} of the mechanism is given by
+  $$R_{max} = \dfrac{t_1 t_2}{T}.$$
+  \item Compute the values $d_1$ and $d_2$ such that
+  $$ d_1 t_1 + d_2 t_2 = 1.$$
+  These can be computed using the extended Euclidean algorithm either by hand, or with program code (self-written or with a programming language such as Python, Sage, etc.).  This only needs to be done once, and the values of $d_1$ and $d_2$ can be stored as constants in code.
+  \item Read the absolute position of the encoders, $e_1$ and $e_2$ that come from the encoder gears of $t_1$ and $t_2$ respectively, and convert these from the units returned by code to the \textit{number of teeth}.  For example, if the encoder readings are in rotations, then the number of teeth can be found by calculating $e_i\cdot t_i$.  If the units are in degrees or radians, then also divide by $\ang{360}$ or $2\pi$ accordingly.
+  
+  Call the corresponding teeth measurement $e_{1}^{'}$ and $e_{2}^{'}$ respectively.
+  \item The turret position $x$ (so long as you have rotated less than $R_{max}$) is given by
+\begin{equation}
+  \label{eqn:crt_algo}
+  x = e_{1}^{'} d_2 t_2 + e_{2}^{'} d_1 t_1
+\end{equation}
+  \item Reduce $x$ modulo $t_1\cdot t_2$.  Denote the answer as $x'$.
+  \item We have not currently discovered nor found literature on the physical meaning of negative values of $x'$, and so if the resultant value of $x'$ after the previous two steps is negative, then use the value $x'+(t_1\cdot t_2)$ to get a positive number congruent to the original value.
+  
+  \newpage
+  
+  \item Here are the various physical interpretations of the answer:
+  \begin{enumerate}
+    \item The theoretical \textit{total number of teeth} that the turret has rotated through is given by $x'$.
+    \item The \textit{relative number of rotations} the turret has rotated through (e.g., the turret has rotated 3.81 rotations) is given by
+    $$\dfrac{x'}{T}.$$
+    \item The \textit{absolute number of rotations}\footnote{A non-exhaustive list of progarmming solutions includes \texttt{x - (int) x} (for Java or C++), \texttt{x \% 1} (for Java or Python), and \texttt{math.modf(x)[0]} (for Python after importing the \texttt{math} module).} the turret has rotated through is given by the decimal portion of the relative number of rotations, and is given by
+    $$\dfrac{x'\mod T}{T}.$$
+    
+    We are free to convert this back to units of angle (degrees, radians) by multiplying by either $\ang{360}$ or by $2\pi$.
+  \end{enumerate}
+\end{enumerate}
+
+\subsection{Special Case of CRT for System of Two Congruences}
+Since we are only using two encoders, and thus have only a system of two modular congruences, we can use an alternative algorithm provided by \cite{steinENT:book}.
+
+\begin{enumerate}
+  \item Follow steps 1 - 4 above.
+  \item Compute
+\begin{equation}
+  \label{eqn:alt_crt_algo}
+  x = e_{1}^{'} + (e_{2}^{'} - e_{1}^{'})d_1 t_1
+\end{equation}
+  \item Follow steps 6 - 8 above.
+\end{enumerate}
+
+\newpage
+
+\section{Sample Implementation in FRC}
+\label{sec:sample_implementation}
+\subsection{General Implementation}
+The following is given in a psuedo C++/Java and does not use any particular API from WPILib, REV, or Phoenix 6.
+
+\begin{minted}{java}
+/* All these values are known and can be stored as constants */
+int t1, t2, T, d1, d2;
+int N = t1 * t2;
+
+// Converting encoder positions from rotations, to teeth position
+double e1 = m_enc1.getPosition() * t1;
+double e2 = m_enc2.getPosition() * t2;
+
+// Applying CRT
+// Reducing each term modulo N to avoid potential overflow
+double x = (e1 * d2 * t2) % N + (e2 * d1 * t1) % N;
+x %= N;  // Reduce one more time to be sure
+
+// Fixing negative values
+if (x < 0)
+{
+  x += N;
+}
+
+// Converting from turret teeth to turret rotations
+x /= T;
+
+// Getting absolute rotations (if needed)
+x -= (int) x;
+\end{minted}
+
+\newpage
+
+\subsection{Implementation of Specific Example}
+\label{subsec:implementation_specific}
+This code can be run to quickly verify that this algorithm agrees with the values used in the concrete example given in the Chief Delphi whitepaper in \cite{dcnemesis:misc}.
+
+\begin{minted}{java}
+/* All these values are known and can be stored as constants */
+int n1 = 49;
+int n2 = 67;
+int n3 = 99;
+int N = n1 * n2;
+double gr1 = (double) n3 / n1;
+double gr2 = (double) n3 / n2;
+
+int d1 = 26;
+int d2 = -19;
+
+// Assume turret is at 1055.7 degrees as an example problem
+// e1pos and e2pos are encoder positions as measured from encoders themselves
+// using some sort of getPosition() method or equivalent
+double a1 = 1055.7 * gr1 % 360 / 360;  // in units of rotations
+double a2 = 1055.7 * gr2 % 360 / 360;  // in units of rotations
+/* All values above are known */
+
+// Converting encoder positions from rotations, to teeth position
+a1 *= n1;
+a2 *= n2;
+
+// Applying CRT
+double x = a1 * d2 * n2 % N + a2 * d1 * n1 % N;
+x %= N;
+
+// Fixing negative values
+if (x < 0)
+{
+  x = (x + N) % N;
+}
+
+// Converting from turret teeth to turret rotations
+x = (x % n3) / n3;
+System.out.println(x);
+\end{minted}
+
+
+\newpage
+
+\section{Potential Pitfalls of Programmatic Solution}
+\label{sec:pitfalls}
+Note that the proposed solutions work on a theoretical mathematical sense.  We have yet to build, implement, and test this solution on our own mechanism.  What might also be significant is the usage of floating point arithmetic.  The theoretical mathematics requires integers, while the programmtic solution allows for decimal numbers for the number of teeth that have been rotated through.  It is yet to be seen whether this floating point arithmetic could cause compounding errors in the math that eventually that lead to inaccurate results in the calculation (i.e., the physical mechanism is at 32 teeth, but the encoder readings lead to a calculation of 31.845 teeth).
+
+Also note that when running the sample in \cref{subsec:implementation_specific}, the solution $x$ given when using \cref{eqn:crt_algo,eqn:alt_crt_algo} agree to the tenth (or some large amount of) decimal place, and disagree on the last few.  Testing needs to be done if the two algorithms disagree more on other computations, or if they effectively agree.
+
+\section{Discusson of the Mathematics}
+\label{sec:math_discussion}
+
+\subsection{Review of Systems of Equations}
+A solution to a system of equations is a set of inputs that solves each equation simultaneously.  Graphically, a solution to a system of two (linear) equations with two unknowns is the point of intersection of the two lines.  Here, we see an example of a system of equations
+\begin{align}
+  \label{eqn:sys1}
+  2x + 3y &= 4 \\
+  \label{eqn:sys2}
+  -2x + y &= -12
+\end{align}
+
+The solution is seen as the intersection of the two lines, and the values $x=5$ and $y=-2$ simultaneously solve both equations.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{desmos-graph.png}
+  \caption{System with \cref{eqn:sys1} (solid red) and \cref{eqn:sys2} (dashed blue)}
+  \label{fig:systems_of_eqns}
+\end{figure}
+
+\subsection{Review of Modulo}
+The modulo operator computes the remainder of a number $x$ after division by a (typically positive) number, $n$ (note that modulo is defined mathematically to work only for integers).  This is written as
+$$x\equiv a\pmod{n},$$
+and is read \textit{``$x$ is congruent to $a$ modulo $n$"}.  The number $a$ is the remainder after dividing $x$ by $n$.
+
+For example, $25\equiv 1\pmod{6}$, since $6$ ``evenly divides" into $25$ a total of four times (for $24$), with a remainder of $1$.  In other words,
+$$25 = 4\cdot 6 + 1.$$
+
+Another way to think about modulo is to say that the $x$ is congruent to $a$ modulo $n$ if and only if the quantity $x-a$ is a multiple of $n$ (or equivalently, if $n$ divides $x-a$).  This can be written as
+\begin{equation}
+  \label{eqn:defn_mod}
+  kn = x-a
+\end{equation}
+for some integer $k$.
+
+For instance, $25\equiv 1\pmod{6}$ since $25-1=24$ is a multiple of $6$.  Another example is $15\equiv 3\pmod{4}$ since $15-3=12$ is a multiple of $4$.
+
+\newpage
+
+\subsection{System of Modular Congruences}
+\label{subsec:sys_mod_eqn}
+Putting together the ideas in the previous sections, we can study \textit{systems} of modular congruences.  These are congruences of the form
+
+\begin{align*}
+  x &\equiv a_1\pmod{n_1} \\
+  x &\equiv a_2\pmod{n_2} \\
+    &\vdots   \\
+  x &\equiv a_k\pmod{n_k} \\
+\end{align*}
+where $k\geq 2$ is the number of congruences you have, and $x$ is a solution that solves all the equations simultaneously.  An example (which we solve in a later section) is
+\begin{align*}
+  x &\equiv 0\pmod{3} \\
+  x &\equiv 3\pmod{4} \\
+  x &\equiv 4\pmod{5}
+\end{align*}
+Here, the number $x$ has a remainder of 0 when divided by 3, a remainder of 3 when divided by 4, and a remainder of 4 when divided by 5.
+
+This can (loosely) be thought of as times in different time zones, where the time in the Coordinated Universal Time (UTC) acts as the solution, $x$, to a system of congruences in other time zones (where the ``remainders" are the times in those time zones).  In the image below, the UTC time of 0900 hours (9 AM) is a simultaneous solution to the ``system of congruences" involving Santa Ana, New York, London, and Tokyo.
+\begin{align*}
+  0900\,\text{UTC} &\equiv \text{1:00 AM}\pmod{\text{Santa Ana}} \\
+  0900\,\text{UTC} &\equiv \text{4:00 AM}\pmod{\text{New York}} \\
+  0900\,\text{UTC} &\equiv \text{9:00 AM}\pmod{\text{London}} \\
+  0900\,\text{UTC} &\equiv \text{6:00 PM}\pmod{\text{Tokyo}} \\
+\end{align*}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{System of Modular Equations as Clocks.png}
+  \caption{System with clock images taken from \href{https://www.timeanddate.com/}{timeanddate}}
+  \label{fig:systems_of_eqns_clocks}
+\end{figure}
+
+If the numbers $n_1,\ldots,n_k$ are pairwise coprime (i.e., pick any two numbers from the list, and their greatest common divisor should be 1), then the Chinese Remainder Theorem (CRT) states that there exists a unique solution modulo $N$, where $N$ is the product of all the $n_i$.
+
+Following the method detailed in \cite{crisman2024number}, a solution $x$ to the system of modular congruences can be found like so:
+
+\begin{enumerate}
+  \item Let $N = n_1 n_2 \cdots n_k$ be the product of all the moduli.
+  \item For each of the $n_i$, for $1\leq i\leq k$, define $c_i = \frac{N}{n_i}$.  This means that $c_i$ is the product of all the moduli \textit{except} $n_i$.
+  \item For each $c_i$, find the number $d_i$ such that
+  $$c_i d_i\equiv 1\pmod{n_i}.$$
+  \item For each of the congruences, multiply the numbers $a_i\cdot c_i\cdot d_i$.
+  \item The solution $x$ (modulo $N$) is found by summing up all the products in the previous step,
+\begin{equation}
+  \label{eqn:crt_soln}
+  x = a_1c_1d_1+a_2c_2d_2+\cdots+a_kc_kd_k
+\end{equation}
+\end{enumerate}
+
+\section{Worked Example Using CRT}
+Suppose we have the following system of modular congruences:
+\begin{align*}
+  x &\equiv 0\pmod{3} \\
+  x &\equiv 3\pmod{4} \\
+  x &\equiv 4\pmod{5}
+\end{align*}
+We can apply the CRT to find a unique solution modulo $60 = 3\cdot 4\cdot 5$, since none of the moduli share any factors with each other(i.e., the greatest common factor between each pair of numbers is $1$).
+
+Letting $N = 60$, and applying our labeling, we have
+\begin{align*}
+  a_1 &= 0 & a_2 &= 3 & a_3 &= 4 \\
+  n_1 &= 3 & n_2 &= 4 & n_3 &= 5 \\
+  c_1 &= \dfrac{60}{3} & c_2 &= \dfrac{60}{4} & c_3 &= \dfrac{60}{5}.
+\end{align*}
+Step 3 of the algorithm states that we want to find the numbers $d_1, d_2, d_3$ such that
+\begin{align*}
+  c_1d_1 &\equiv 1\pmod{n_1} & c_2d_2 &\equiv 1\pmod{n_2} & c_3d_3 &\equiv 1\pmod{n_3}
+\end{align*}
+Substituting our values for each of our variables, we obtain
+\begin{align*}
+  20 d_1 &\equiv 1\pmod{3} & 15 d_2 &\equiv 1 \pmod{4} & 12 d_3 &\equiv 1\pmod{5}
+\end{align*}
+After a little bit of ``guess and check" (note that since we are working with modular congruences, more than one value for each of $d_i$ can work to solve each equation), we find that $d_1 = 2$, since $20\cdot 2 = 40\equiv 1\pmod{3}$; the number $d_2 = 5$ since $15\cdot 5 = 65\equiv 1\pmod{4}$; the number $d_3 = 3$ since $12\cdot 3 = 36\equiv 1\pmod{5}$.
+
+Plugging into our equation for $x$, we obtain
+\begin{align*}
+  x &= a_1c_1d_1+a_2c_2d_2+a_3c_3d_3 \\
+    &= (0\cdot 20\cdot 2) + (3\cdot 15\cdot 5) + (4\cdot 12\cdot 3) \\
+    &= 369
+\end{align*}
+Recall that the solutions $x$ are unique modulo $N=60$, and so we can get a ``nicer" solution by reducing by modulo $N$.  Since $369\equiv 9\pmod{60}$, we have that $x=9$ is a solution to our original system of modular solutions.  Note that any number congruent to 9 modulo 60 is also a solution to the system, and so $x = 69, 129, 189, 249,\ldots$ all solve the system as well.
+
+\newpage
+
+\section{FRC Mechanisms as Systems of Modular Congruences}
+\subsection{Defining the Problem}
+Following the example given in \cite{dcnemesis:misc}, we imagine a turret mechanism rotating on a gear of $T=99$ teeth, and connected to two absolute encoders with gears measuring $n_1 = 49$ teeth and $n_2 = 67$ teeth.  Note that the greatest common factor of 49 and 67 is 1, and so the CRT ensures a unique solution modulo $3283 = 49\cdot 67$.  This means that the solutions will repeat themselves (with respect to modular congruence) after 3283 teeth have rotated on the turret gear.  Dividing by the number of teeth, $T$, we obtain a little over 33 full rotations of the turret.
+% This means, for example, that if the turret has turned 34 rotations, then CRT would provide us with a solution of $x = 1$, and so we would false make the conclusion that the turret has rotated only one time.
+This is described in \cite{dcnemesis:misc} when it is stated that the value of
+$$\dfrac{e_{1\text{teeth}}\cdot e_{2\text{teeth}}}{t_\text{teeth}}$$
+must be greater than the total number of rotations to be tracked.  Any amount of rotation greater than this value causes the CRT to be unable to keep track of the position of the turret.  After this amount of teeth has been rotated through, the encoder readings will start to repeat.  The turret positions at these repeated encoder readings might not match, which leads to inaccurate readings of the position of the turret.  A discussion on the mathematics behind this phenomenon is given in \cref{subsubsec:crt_fails}.
+
+\subsection{Initial Values}
+To show that the following implementation of the CRT results in a correct reading for the turret position based off of the encoder readings, we will start with a known turret position to determine the associated encoder readings.  We will then use the encoder readings with the CRT to show that a correct turret position is calculated (i.e., the position we started with).
+
+Since modular arithmetic is mathematically defined only for integers, we will choose an integer number of teeth that the turret has turned through, and make it similar to values used in \cite{dcnemesis:misc}.  Using a turret with $T = 99$ teeth and encoders with $n_1 = 49$ and $n_2 = 67$ teeth, we will assume the turret has turned through $x = 290$ teeth, which corresponds to approximately $2.93$ rotations of the turret, or $\ang{1054.5}$.  Using absolute measurements, this corresponds to an absolute rotation of $0.93$, which is $\ang{334.5}$.
+
+Similarly, when the turret rotates through 290 teeth, it is equivalent to the turret rotating only through 92 teeth, since $290\equiv 92\pmod{99}$ (the first 198 teeth rotate the turret two full circles back to its starting position).
+
+Since $290\equiv 45\pmod{49}$ and $290\equiv 22\pmod{67}$, we have that the positions for the encoders will be $a_1 = 45$ teeth and $a_2 = 22$ teeth, which correspond to (absolute) encoder readings of $0.92$ ($\ang{332.2}$) and $0.33$ ($\ang{118.8}$) rotations respectively.  Note that in reality, they have actually turned a total of $5.92$ and $4.33$ rotations respectively.
+
+\subsection{Solving FRC with CRT}
+\subsubsection{Working the CRT Algorithm}
+We will work the solution by following the steps\footnote{Technically, it is not necessary to follow the steps in \cite{crisman2024number} in full, since an optimization to the algorithm can be made by taking advantage of the fact that we are working with the special case that we have a system of only \textit{two} congruences.  This optimization is described in \cref{subsubsec:frc_special_case} below.} of Algorithm 5.4.1 from \cite{crisman2024number}.  We begin by setting up our system of modular equations.  We wish to find the current position of our turret, $x$, given encoder readings of $a_1 = 45$ and $a_2 = 22$ (i.e., these are the number of teeth that the encoders have rotated through).  The moduli $n_1 = 49$ and $n_2 = 67$ correspond to the number of teeth of the encoder gears.  Our system is thus
+\begin{align*}
+  x &\equiv 45\pmod{49} \\
+  x &\equiv 22\pmod{67}
+\end{align*}
+Following the steps to implement the CRT in \cref{subsec:sys_mod_eqn}, we define $N = 49\cdot 67 = 3283$.  We then define
+
+\begin{align*}
+  c_1 &= \dfrac{3283}{49} = 67 & c_2 &= \dfrac{3283}{67} = 49
+\end{align*}
+We then need to find $d_1$ and $d_2$ such that
+
+\begin{align}
+  \label{eqn:inv1}
+  67 d_1 &\equiv 1\pmod{49} \\
+  \label{eqn:inv2}
+  49 d_2 &\equiv 1\pmod{67}
+\end{align}
+Rewriting these equations using the definition of modulo in \cref{eqn:defn_mod}, we obtain
+
+\begin{align}
+  49 k_1 &= 67 d_1 - 1 \\
+  67 k_2 &= 49 d_2 - 1
+\end{align}
+where $k_i$ is some integer (which can be positive or negative).
+
+\newpage
+
+\subsubsection{FRC as a Special Case of CRT}
+\label{subsubsec:frc_special_case}
+Rearranging the equations, and noting, without loss of generality, that we can absorb the negative sign into $k_i$ (since regardless of whether or not we get $k_i$ or $-k_i$, it's still just a number), we obtain
+
+\begin{align}
+  \label{eqn:bezout1}
+  67 d_1 + 49k_1 &= 1 \\
+  \label{eqn:bezout2}
+  67 k_2 + 49d_2 &= 1
+\end{align}
+In words, both \cref{eqn:bezout1,eqn:bezout2} are saying, \textbf{``a multiple of 67 plus a multiple of 49 is equal to 1"}.  This means that we are effectively looking for numbers $d_1$ and $d_2$ that satisfy the single equation
+\begin{equation}
+  \label{eqn:bezout3}
+  67d_1 + 49d_2 = 1
+\end{equation}
+
+% This means that we do not need to solve two separate equations involving $c_1$ and $c_2$ (because in fact, $c_1 = n_2$ and $c_2 = n_1$).  We instead need only solve a single equation in \cref{eqn:bezout3}.
+
+The nice thing about this single equation is that the values $d_1$ and $d_2$ can be found using the extended Euclidean algorithm.  We need not find these by hand, and can use a computer to find the numbers for us.  Either by programming the algorithm ourselves, or by using a built-in extended Euclidean algorithm function of some programming languages (such as \texttt{xgcd} from Sage), we obtain $d_1 = -19$ and $d_2 = 26$ (note again that due to congruences, these are not the only numbers that work).  Indeed, we see that
+$$67\cdot (-19) + 49\cdot 26 = 1.$$
+
+Using \cref{eqn:crt_soln}, we obtain the solution
+\begin{align*}
+  x &= 45\cdot 67\cdot (-19) + 22\cdot 49\cdot 26 \\
+    &= -29257 \\
+    &\equiv 290\pmod{3283}.
+\end{align*}
+Since solutions are congruent modulo $3283 = 49\cdot 67$, we have that $x = 290$ teeth (2.93 rotations) is a solution to our system of modular congruences.  This verifies the value we started with, and shows that this algorithm does indeed correctly calculate turret positions given encoder measurements.  The turret position would be 92 teeth (0.93 rotations) on its own gear.
+
+\subsubsection{Testing Edge Cases}
+\label{subsubsec:testing_edge_cases}
+We will test some edge cases to make sure our algorithm can handle those cases, and also to get some more insight as to why the CRT calculation will fail to properly track the mechanism position once it has rotated past $N = n_1\cdot n_2$ teeth.
+
+Specific to our example with two absolute encoders with teeth $n_1$ and $n_2$, we know that turret positions $x$ are of the form
+\begin{align*}
+  x &= a_1c_1d_1 + a_2c_2d_2 \\
+    &= a_1\cdot 67\cdot (-19) + a_2\cdot 49\cdot 26
+\end{align*}
+where $a_1$ and $a_2$ are the encoder readings from the $n_1$ and $n_2$ encoders respectively.  Note that for this specific example, the maximal number of teeth that can be rotated through without losing track of the true position is less than $N = n_1\cdot n_2 = 3283$.
+
+If the turret has rotated through \textit{exactly} 33 rotations, then it has rotated through $3267 = 33\cdot 99$ teeth.  Computing the encoder readings, we see that $a_1 = 33$ and $a_2 = 51$.  Substituting into the formula, we obtain $x = 3267$, which is congruent to 0 modulo 99 as required.  As in, the encoder readings are not at their reset position, but the calculation still results in the turret being at its reset position (since it has made 33 full rotations).
+
+If the turret has rotated 3282 teeth total (the maximal amount before solutions start to repeat), then the encoder readings should be $a_1 = 48$ and $a_2 = 66$.  Since the turret has $99$ teeth, we expect the turret position to be at the 15th tooth in its gear.  Using the formula for the solution, we do indeed obtain $x = 3282\equiv 15\pmod{99}$.
+
+If the turret has rotated 3283 teeth total (the edge case where solutions start to repeat in CRT), then since $3283\equiv 0\pmod{n_1n_2}$, we expect the encoder readings to be $a_1 = 0$ and $a_2 = 0$ (i.e., the encoders have spun far enough that they have ``reset" positions).  After 3283 teeth, the we expect the turret to be at the 16th tooth in its gear (one more than in the previous paragraph).  However, using the formula, we obtain
+\begin{align*}
+  x &= a_1\cdot 67\cdot (-19) + a_2\cdot 49\cdot 26 \\
+    &= 0\cdot 67\cdot (-19) + 0\cdot 49\cdot 26 \\
+    &= 0
+\end{align*}
+As in, when both encoders have done a full reset, the \textit{mathematics} will expect the turret \textit{to have also done} a full reset.  However, when you construct the mechanism physically, this is not the case.
+
+One final example to illustrate this is to test a rotation that goes \textit{beyond} the edge case, such as rotating through 3573 teeth (this is the original 290 teeth plus an additional $N$ teeth).  Since $3573\equiv 9\pmod{99}$, we expect the turret to be at its 9th tooth.  Computing the encoder readings gives $a_1 = 45$ and $a_2 = 22$, and we have already seen that this results in a solution of $x = 290$.  Since $290\equiv 92\pmod{99}$, the result from the \textit{computation} of CRT indicates to us that the \textit{mathematics} believes that the turret should be at its 92nd tooth, when in reality, a total rotation of 3573 teeth results in the turret actually being at its 9th tooth.
+
+\subsubsection{Why CRT Fails outside Allowed Rotation Range}
+\label{subsubsec:crt_fails}
+The reality of the situation is that we are not in fact, truly computing a system of two modular congruences; we are actually computing a solution to a system of \textit{three} modular congruences.  These are
+\begin{align*}
+  x &\equiv a_1\pmod{n_1} \\
+  x &\equiv a_2\pmod{n_2} \\
+  x &\equiv a_3\pmod{n_3}
+\end{align*}
+where $a_1$ and $a_2$ are the encoder readings (the tooth number the encoder gears are on), and $a_3$ is the tooth number that the \textit{turret gear} is on.  The numbers $n_1$ and $n_2$ are the numbers of teeth of the encoder gears, and $n_3$ is the number of teeth of the turret (or mechanism) gear. The solution $x$ is the \textit{total number of teeth} the system has rotated through, which is the same for all gears, since all three gears are connected.  That is to say that if the turret has rotated through 300 teeth, then so have both of the encoder gears (hence, why $x$ is common to all three congruences).
+
+We use a previous example from before where we consider when the turret has rotated through a full reset for the encoder gears (3283 teeth).  If the encoders have reset their positions, but the turret is at its 16th tooth, then we have the system
+\begin{align*}
+  x &\equiv 0\pmod{49} \\
+  x &\equiv 0\pmod{67} \\
+  x &\equiv 16\pmod{99}
+\end{align*}
+Using the CRT algorithm for a system of three congruences yields $x = 3283$, as expected.  We see that using only the two encoder equations as our system of congruences, the mathematics expects the turret to also be at a position of 0 rotations, but as soon as we add the third ``turret gear" equation, we get the true count of teeth which is 3283.
+% Note that in order to even obtain the third congruence, we have to know the position of the turret, which, if we had known the position of the turret, there would be no reason to go through any of this at all.
+
+This can be verified with a simple program written in Sage \cite{sagemath}.
+\begin{minted}{python}
+n1, n2, n3 = 49, 67, 99
+a1, a2, a3 = 0, 0, 16
+N = n1*n2*n3
+c1, c2, c3 = N//n1, N//n2, N//n3
+d1, s1, t1 = xgcd(c1, n1)
+d2, s2, t2 = xgcd(c2, n2)
+d3, s3, t3 = xgcd(c3, n3)
+x = (a1*c1*s1 + a2*c2*s2 + a3*c3*s3) % (n1*n2*n3)
+print(x)
+\end{minted}
+
+
+\newpage
+\printbibliography
+\addcontentsline{toc}{section}{References}
+
+\end{document}
